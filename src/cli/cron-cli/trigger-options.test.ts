@@ -445,6 +445,18 @@ describe("cron trigger CLI options", () => {
     );
   });
 
+  it("rejects a delivery prefix on webhook creation", async () => {
+    await rejectAdd(
+      {
+        name: "hook job",
+        message: "run",
+        webhook: "https://example.invalid/hook",
+        "delivery-prefix": "[nightly]",
+      },
+      "--webhook cannot be combined with --delivery-prefix.",
+    );
+  });
+
   it("sends pacing bounds on add", async () => {
     await runOptions("add", {
       name: "paced",

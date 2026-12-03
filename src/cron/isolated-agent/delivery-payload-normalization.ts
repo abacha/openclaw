@@ -96,7 +96,7 @@ export function normalizeDirectCronDeliveryPayloads(params: {
 }
 
 /**
- * Stamps the job's delivery prefix on its own line before the first visible payload.
+ * Stamps the job's delivery prefix on its own line before the first deliverable payload.
  * Callers invoke this only after silent-reply suppression so a prefix cannot turn
  * a silent or empty run into a visible announcement.
  */
@@ -104,14 +104,16 @@ export function prependCronDeliveryPrefix(
   payloads: ReplyPayload[],
   prefix: string | undefined,
 ): ReplyPayload[] {
-  const index = payloads.findIndex((payload) => payload.text?.trim());
+  const index = payloads.findIndex((payload) =>
+    hasReplyPayloadContent(payload, { trimText: true }),
+  );
   if (!prefix || index < 0) {
     return payloads;
   }
   const payload = payloads[index]!;
   const prefixed = copyReplyPayloadMetadata(payload, {
     ...payload,
-    text: `${prefix}\n${payload.text}`,
+    text: payload.text?.trim() ? `${prefix}\n${payload.text}` : prefix,
   });
   return payloads.map((entry, at) => (at === index ? prefixed : entry));
 }

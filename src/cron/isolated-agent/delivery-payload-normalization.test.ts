@@ -108,7 +108,7 @@ it("stamps the delivery prefix on its own line before the first visible payload"
     "[nightly]",
   );
 
-  expect(result).toEqual([{ mediaUrl: "/tmp/a.png" }, { text: "[nightly]\nreport" }]);
+  expect(result).toEqual([{ mediaUrl: "/tmp/a.png", text: "[nightly]" }, { text: "report" }]);
 });
 
 it("leaves silent and prefix-less deliveries untouched", () => {
