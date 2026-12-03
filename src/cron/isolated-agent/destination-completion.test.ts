@@ -692,3 +692,14 @@ it("records a visible delivery failure when the creating conversation is deleted
     expect(await fixture.messages()).toEqual([]);
     expect(fixture.updates()).toBe(0);
   }, "isolated"));
+
+it("stamps the job delivery prefix on a result committed to the creating conversation", () =>
+  withCompletionFixture(async (fixture) => {
+    setReport(fixture, "tick");
+    fixture.params.job.delivery = { mode: "announce", prefix: "[nightly]" };
+
+    await expect(dispatchCronDelivery(fixture.params)).resolves.toMatchObject({ delivered: true });
+    expect(JSON.stringify(await readConversationMessages(fixture.scope))).toContain(
+      "[nightly]\\ntick",
+    );
+  }, "isolated"));

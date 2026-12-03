@@ -26,7 +26,10 @@ import type {
   DispatchCronDeliveryParams,
   DispatchCronDeliveryState,
 } from "./delivery-dispatch-types.js";
-import { normalizeDirectCronDeliveryPayloads } from "./delivery-payload-normalization.js";
+import {
+  normalizeDirectCronDeliveryPayloads,
+  prependCronDeliveryPrefix,
+} from "./delivery-payload-normalization.js";
 import { requiresExternalCronDelivery } from "./delivery-target.js";
 import { pickSummaryFromOutput } from "./helpers.js";
 import { cleanupCronRunSessionAfterRun } from "./session-cleanup.js";
@@ -473,7 +476,7 @@ export async function dispatchCronDelivery(
         jobId: params.job.id,
         runStartedAt: params.runStartedAt,
         conversation,
-        payloads: deliveryPayloads,
+        payloads: prependCronDeliveryPrefix(deliveryPayloads, params.job.delivery?.prefix),
         signal: params.abortSignal,
         deliveryAttemptFence: params.deliveryAttemptFence,
       });
