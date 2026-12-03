@@ -111,11 +111,20 @@ export function prependCronDeliveryPrefix(
     return payloads;
   }
   const payload = payloads[index]!;
-  const prefixed = copyReplyPayloadMetadata(payload, {
-    ...payload,
-    text: payload.text?.trim() ? `${prefix}\n${payload.text}` : prefix,
+  const text = payload.text?.trim() ? `${prefix}\n${payload.text}` : prefix;
+  const prefixed = copyReplyPayloadMetadata(payload, { ...payload, text });
+  return payloads.map((entry, at) => {
+    if (at === index) {
+      return prefixed;
+    }
+    if (entry.fallbackText?.replacesPayloadIndex !== index) {
+      return entry;
+    }
+    return copyReplyPayloadMetadata(entry, {
+      ...entry,
+      fallbackText: { ...entry.fallbackText, text },
+    });
   });
-  return payloads.map((entry, at) => (at === index ? prefixed : entry));
 }
 
 /**

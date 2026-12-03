@@ -118,3 +118,13 @@ it("leaves silent and prefix-less deliveries untouched", () => {
   expect(prependCronDeliveryPrefix(silent, "[nightly]")).toBe(silent);
   expect(prependCronDeliveryPrefix(visible, undefined)).toBe(visible);
 });
+
+it("keeps a linked fallback summary in step with the prefixed source", () => {
+  const result = prependCronDeliveryPrefix(
+    [{ text: "report" }, { fallbackText: { text: "report", replacesPayloadIndex: 0 } }],
+    "[nightly]",
+  );
+
+  expect(result[0]?.text).toBe("[nightly]\nreport");
+  expect(result[1]?.fallbackText).toEqual({ text: "[nightly]\nreport", replacesPayloadIndex: 0 });
+});
