@@ -118,6 +118,7 @@ export function registerCronEditCommand(cron: Command) {
       .option("--clear-to", "Unset the delivery destination", false)
       .option("--clear-thread-id", "Unset the Telegram forum topic thread id", false)
       .option("--clear-account", "Unset the per-job delivery account override", false)
+      .option("--clear-delivery-prefix", "Remove the per-job delivery prefix", false)
       .option("--clear-delivery-target", "Remove dynamic owner targeting", false)
       .option("--clear-direct-policy", "Remove the per-job direct-message policy", false)
       .option("--no-best-effort-deliver", "Fail job when delivery fails")
@@ -421,6 +422,11 @@ export function registerCronEditCommand(cron: Command) {
           }));
           const hasDeliveryTarget = deliveryFields.some((field) => field.present || field.clear);
           const hasBestEffort = typeof opts.bestEffortDeliver === "boolean";
+          const deliveryPrefix = normalizeOptionalString(opts.deliveryPrefix);
+          if (deliveryPrefix && opts.clearDeliveryPrefix) {
+            throw new CronCliError("Use --delivery-prefix or --clear-delivery-prefix, not both");
+          }
+          const hasDeliveryPrefix = Boolean(deliveryPrefix) || opts.clearDeliveryPrefix === true;
           if (hasWebhookDelivery && hasDeliveryTarget) {
             throw new CronCliError("--webhook cannot be combined with chat delivery options.");
           }
@@ -559,7 +565,13 @@ export function registerCronEditCommand(cron: Command) {
             patch.payload = payload;
           }
 
-          if (hasDeliveryModeFlag || hasDeliveryTarget || hasBestEffort || hasDeliveryPolicy) {
+          if (
+            hasDeliveryModeFlag ||
+            hasDeliveryTarget ||
+            hasBestEffort ||
+            hasDeliveryPolicy ||
+            hasDeliveryPrefix
+          ) {
             const delivery: Record<string, unknown> = { ...deliveryPolicy };
             if (hasDeliveryModeFlag) {
               delivery.mode = hasWebhookDelivery
@@ -584,6 +596,9 @@ export function registerCronEditCommand(cron: Command) {
             }
             if (typeof opts.bestEffortDeliver === "boolean") {
               delivery.bestEffort = opts.bestEffortDeliver;
+            }
+            if (hasDeliveryPrefix) {
+              delivery.prefix = deliveryPrefix ?? null;
             }
             if (
               hasDeliveryPolicy ||

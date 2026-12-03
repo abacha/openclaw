@@ -24,6 +24,7 @@ export function mergeCronDelivery(
     threadId: existing?.threadId,
     accountId: existing?.accountId,
     bestEffort: existing?.bestEffort,
+    prefix: existing?.prefix,
     completionDestination: existing?.completionDestination,
     failureDestination: existing?.failureDestination,
   };
@@ -42,6 +43,7 @@ export function mergeCronDelivery(
       next.channel = undefined;
       next.threadId = undefined;
       next.accountId = undefined;
+      next.prefix = undefined;
     }
     if (!hasCompletionDestinationPatch && (next.mode === "none" || next.mode === "webhook")) {
       next.completionDestination = undefined;
@@ -67,6 +69,9 @@ export function mergeCronDelivery(
   }
   if (typeof patch.bestEffort === "boolean") {
     next.bestEffort = patch.bestEffort;
+  }
+  if ("prefix" in patch) {
+    next.prefix = normalizeOptionalString(patch.prefix);
   }
   if (hasCompletionDestinationPatch) {
     if (patch.completionDestination == null) {
@@ -133,6 +138,7 @@ export function mergeCronDelivery(
     next.threadId === undefined &&
     next.accountId === undefined &&
     next.bestEffort === undefined &&
+    next.prefix === undefined &&
     next.completionDestination === undefined &&
     next.failureDestination === undefined
   ) {

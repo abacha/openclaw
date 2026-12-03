@@ -406,6 +406,7 @@ export function registerCronAddCommand(cron: Command) {
                     threadId: hasWebhook ? undefined : threadId,
                     accountId: hasWebhook ? undefined : accountId,
                     bestEffort: opts.bestEffortDeliver ? true : undefined,
+                    prefix: hasWebhook ? undefined : normalizeOptionalString(opts.deliveryPrefix),
                   }
                 : undefined,
             };

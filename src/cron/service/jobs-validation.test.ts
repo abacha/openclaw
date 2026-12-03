@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertExecutionPolicy,
   assertExternalSourceScheduleSupport,
   assertSupportedJobSpec,
   assertTriggerSupport,
@@ -89,5 +90,16 @@ describe("cron trigger enablement", () => {
     ).toThrow(
       "cron triggers are disabled because the operator set cron.triggers.enabled: false; remove it or set it to true",
     );
+  });
+});
+
+describe("cron delivery prefix guidance", () => {
+  it("rejects a prefix on webhook delivery", () => {
+    expect(() =>
+      assertExecutionPolicy({
+        payload: { kind: "agentTurn", message: "run" },
+        delivery: { mode: "webhook", to: "https://example.test/hook", prefix: "[nightly]" },
+      }),
+    ).toThrow("cron webhook delivery cannot specify prefix");
   });
 });

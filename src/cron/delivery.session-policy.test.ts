@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sendDurableMessageBatchCore } from "../channels/message/runtime.js";
 import * as deliveryQueue from "../infra/delivery-queue-sqlite.js";
 import { sendCronAnnouncePayloadStrict } from "./delivery.js";
 import { makeJob } from "./isolated-agent.test-harness.js";
@@ -70,4 +71,29 @@ describe("command announcement session policy", () => {
       expect(mocks.bindOutboundSessionEntry).not.toHaveBeenCalled();
     },
   );
+
+  it("stamps the job delivery prefix before the announced text, and only on visible output", async () => {
+    const job = makeJob({ kind: "command", argv: ["echo", "report"] });
+    const send = (text: string) =>
+      sendCronAnnouncePayloadStrict({
+        cfg: {},
+        deps: {},
+        agentId: "main",
+        jobId: job.id,
+        target: { channel: "fallbackchat", to: "user:recipient" },
+        payload: { text },
+        prefix: "[nightly report]",
+        abortSignal: new AbortController().signal,
+        completion: { job, runStartedAt: 1000, deliveryAttemptFence: null },
+      });
+
+    await send("report");
+    expect(vi.mocked(sendDurableMessageBatchCore).mock.calls[0]?.[0].payloads).toEqual([
+      { text: "[nightly report]\nreport" },
+    ]);
+
+    vi.mocked(sendDurableMessageBatchCore).mockClear();
+    expect(await send("  ")).toMatchObject({ status: "suppressed" });
+    expect(sendDurableMessageBatchCore).not.toHaveBeenCalled();
+  });
 });

@@ -67,6 +67,9 @@ export function assertExecutionPolicy(
   ) {
     throw new Error("cron webhook delivery cannot specify target or directPolicy");
   }
+  if (delivery?.mode === "webhook" && delivery.prefix !== undefined) {
+    throw new Error("cron webhook delivery cannot specify prefix");
+  }
 }
 
 export async function resolveConfiguredChannelsForValidation(

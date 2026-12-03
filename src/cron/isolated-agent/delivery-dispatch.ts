@@ -375,6 +375,7 @@ export async function dispatchCronDelivery(
               }),
         abortSignal: params.abortSignal ?? new AbortController().signal,
         bestEffort: params.deliveryBestEffort,
+        prefix: params.job.delivery?.prefix,
         completion: {
           job: params.job,
           runStartedAt: params.runStartedAt,

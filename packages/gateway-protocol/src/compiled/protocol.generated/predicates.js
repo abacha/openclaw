@@ -1173,11 +1173,11 @@ var External = [
     /(^kind$|^message$|^model$|^fallbacks$|^thinking$|^timeoutSeconds$|^allowUnsafeExternalContent$|^lightContext$|^skipIfScratchEmpty$|^includeReasoning$|^toolsAllow$|^toolsAllowIsDefault$)/u,
     /(^kind$|^argv$|^cwd$|^env$|^input$|^timeoutSeconds$|^noOutputTimeoutSeconds$|^outputMaxBytes$|^toolsAllow$|^toolsAllowIsDefault$)/u,
     /(^kind$|^script$|^timeoutSeconds$|^toolBudget$|^toolsAllow$|^toolsAllowIsDefault$)/u,
-    /(^mode$|^channel$|^threadId$|^accountId$|^bestEffort$|^failureDestination$|^target$|^directPolicy$|^to$)/u,
+    /(^mode$|^channel$|^threadId$|^accountId$|^bestEffort$|^prefix$|^failureDestination$|^target$|^directPolicy$|^to$)/u,
     /(^threadId$|^channel$|^to$|^mode$|^accountId$)/u,
-    /(^mode$|^channel$|^threadId$|^accountId$|^bestEffort$|^failureDestination$|^target$|^directPolicy$|^completionDestination$|^to$)/u,
+    /(^mode$|^channel$|^threadId$|^accountId$|^bestEffort$|^prefix$|^failureDestination$|^target$|^directPolicy$|^completionDestination$|^to$)/u,
     /(^mode$|^to$)/u,
-    /(^mode$|^channel$|^threadId$|^accountId$|^bestEffort$|^failureDestination$|^to$)/u,
+    /(^mode$|^channel$|^threadId$|^accountId$|^bestEffort$|^prefix$|^failureDestination$|^to$)/u,
     /(^threadId$|^after$|^channel$|^to$|^cooldownMs$|^includeSkipped$|^mode$|^accountId$)/u,
     /(^id$|^patch$|^expectedConfigRevision$)/u,
     /(^ownerProfileId$|^name$|^displayName$|^agentId$|^sessionKey$|^description$|^enabled$|^deleteAfterRun$|^schedule$|^pacing$|^activeHours$|^idleOnly$|^cyberAccessProgram$|^trigger$|^sessionTarget$|^wakeMode$|^payload$|^delivery$|^failureAlert$|^state$)/u,
@@ -1189,7 +1189,7 @@ var External = [
     /(^kind$|^message$|^model$|^fallbacks$|^thinking$|^timeoutSeconds$|^allowUnsafeExternalContent$|^lightContext$|^skipIfScratchEmpty$|^includeReasoning$|^toolsAllow$|^toolsAllowIsDefault$)/u,
     /(^kind$|^argv$|^cwd$|^env$|^input$|^timeoutSeconds$|^noOutputTimeoutSeconds$|^outputMaxBytes$|^toolsAllow$|^toolsAllowIsDefault$)/u,
     /(^kind$|^script$|^timeoutSeconds$|^toolBudget$|^toolsAllow$|^toolsAllowIsDefault$)/u,
-    /(^mode$|^target$|^directPolicy$|^channel$|^threadId$|^accountId$|^bestEffort$|^failureDestination$|^completionDestination$|^to$)/u,
+    /(^mode$|^target$|^directPolicy$|^channel$|^threadId$|^accountId$|^bestEffort$|^prefix$|^failureDestination$|^completionDestination$|^to$)/u,
     /(^threadId$|^channel$|^to$|^mode$|^accountId$)/u,
     /(^mode$|^to$)/u,
     /(^threadId$|^after$|^channel$|^to$|^cooldownMs$|^includeSkipped$|^mode$|^accountId$)/u,
@@ -11206,6 +11206,7 @@ var External = [
     (value.threadId === void 0 || !("threadId" in value) || check_936(value.threadId)) &&
     (value.accountId === void 0 || !("accountId" in value) || check_65(value.accountId)) &&
     (value.bestEffort === void 0 || !("bestEffort" in value) || check_64(value.bestEffort)) &&
+    (value.prefix === void 0 || !("prefix" in value) || check_573(value.prefix)) &&
     (value.failureDestination === void 0 ||
       !("failureDestination" in value) ||
       check_1677(value.failureDestination)) &&
@@ -11246,6 +11247,7 @@ var External = [
     (value.threadId === void 0 || !("threadId" in value) || check_936(value.threadId)) &&
     (value.accountId === void 0 || !("accountId" in value) || check_65(value.accountId)) &&
     (value.bestEffort === void 0 || !("bestEffort" in value) || check_64(value.bestEffort)) &&
+    (value.prefix === void 0 || !("prefix" in value) || check_573(value.prefix)) &&
     (value.failureDestination === void 0 ||
       !("failureDestination" in value) ||
       check_1677(value.failureDestination)) &&
@@ -11282,6 +11284,7 @@ var External = [
     (value.threadId === void 0 || !("threadId" in value) || check_936(value.threadId)) &&
     (value.accountId === void 0 || !("accountId" in value) || check_65(value.accountId)) &&
     (value.bestEffort === void 0 || !("bestEffort" in value) || check_64(value.bestEffort)) &&
+    (value.prefix === void 0 || !("prefix" in value) || check_573(value.prefix)) &&
     (value.failureDestination === void 0 ||
       !("failureDestination" in value) ||
       check_1677(value.failureDestination)) &&
@@ -11524,21 +11527,23 @@ var External = [
     (value.threadId === void 0 || !("threadId" in value) || check_1141(value.threadId)) &&
     (value.accountId === void 0 || !("accountId" in value) || check_19(value.accountId)) &&
     (value.bestEffort === void 0 || !("bestEffort" in value) || check_64(value.bestEffort)) &&
+    (value.prefix === void 0 || !("prefix" in value) || check_1723(value.prefix)) &&
     (value.failureDestination === void 0 ||
       !("failureDestination" in value) ||
-      check_1723(value.failureDestination)) &&
+      check_1724(value.failureDestination)) &&
     (value.completionDestination === void 0 ||
       !("completionDestination" in value) ||
       check_1727(value.completionDestination)) &&
-    (value.to === void 0 || !("to" in value) || check_1725(value.to)),
+    (value.to === void 0 || !("to" in value) || check_1723(value.to)),
   check_1717 = (value) => check_435(value) || check_1679(value) || check_137(value),
   check_1718 = (value) => check_1719(value) || check_14(value),
   check_1719 = (value) => typeof value == "string" && value === "owner",
   check_1720 = (value) => check_1682(value) || check_379(value) || check_14(value),
   check_1721 = (value) => check_1722(value) || check_14(value),
   check_1722 = (value) => check_1676(value) || check_1137(value),
-  check_1723 = (value) => check_1724(value) || check_14(value),
-  check_1724 = (value) =>
+  check_1723 = (value) => check_1137(value) || check_14(value),
+  check_1724 = (value) => check_1725(value) || check_14(value),
+  check_1725 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -11547,10 +11552,9 @@ var External = [
     ) &&
     (value.threadId === void 0 || !("threadId" in value) || check_1141(value.threadId)) &&
     (value.channel === void 0 || !("channel" in value) || check_1721(value.channel)) &&
-    (value.to === void 0 || !("to" in value) || check_1725(value.to)) &&
+    (value.to === void 0 || !("to" in value) || check_1723(value.to)) &&
     (value.mode === void 0 || !("mode" in value) || check_1726(value.mode)) &&
     (value.accountId === void 0 || !("accountId" in value) || check_19(value.accountId)),
-  check_1725 = (value) => check_1137(value) || check_14(value),
   check_1726 = (value) => check_1679(value) || check_137(value) || check_14(value),
   check_1727 = (value) => check_1728(value) || check_14(value),
   check_1728 = (value) =>
@@ -11575,7 +11579,7 @@ var External = [
     (value.threadId === void 0 || !("threadId" in value) || check_1141(value.threadId)) &&
     (value.after === void 0 || !("after" in value) || check_1731(value.after)) &&
     (value.channel === void 0 || !("channel" in value) || check_1721(value.channel)) &&
-    (value.to === void 0 || !("to" in value) || check_1725(value.to)) &&
+    (value.to === void 0 || !("to" in value) || check_1723(value.to)) &&
     (value.cooldownMs === void 0 || !("cooldownMs" in value) || check_1397(value.cooldownMs)) &&
     (value.includeSkipped === void 0 ||
       !("includeSkipped" in value) ||

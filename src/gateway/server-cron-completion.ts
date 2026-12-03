@@ -153,6 +153,7 @@ export async function finalizeCronCompletionAnnouncement(params: {
         },
         payload: normalized.payload,
         inspectionUrl: inspectUrl,
+        prefix: params.job.delivery?.prefix,
         abortSignal,
         ...(params.runStartedAtMs === undefined
           ? {}

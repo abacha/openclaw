@@ -18,7 +18,10 @@ import {
   transcodeAudioBufferMock,
 } from "../../tts/tts-runtime.test-support.js";
 import { maybeApplyTtsToCronPayloads } from "./delivery-dispatch-policy.js";
-import { normalizeDirectCronDeliveryPayloads } from "./delivery-payload-normalization.js";
+import {
+  normalizeDirectCronDeliveryPayloads,
+  prependCronDeliveryPrefix,
+} from "./delivery-payload-normalization.js";
 import { resolveCronPayloadOutcome } from "./helpers.js";
 
 // Keep the production TTS policy and provider adapter; only audio persistence
@@ -98,3 +101,20 @@ it.each(["whatsapp", "telegram", "slack"] as const)(
     expect(getReplyPayloadMetadata(payloads[0]!)?.tts?.text).toBe(spokenText);
   },
 );
+
+it("stamps the delivery prefix on its own line before the first visible payload", () => {
+  const result = prependCronDeliveryPrefix(
+    [{ mediaUrl: "/tmp/a.png" }, { text: "report" }],
+    "[nightly]",
+  );
+
+  expect(result).toEqual([{ mediaUrl: "/tmp/a.png" }, { text: "[nightly]\nreport" }]);
+});
+
+it("leaves silent and prefix-less deliveries untouched", () => {
+  const silent = [{ text: "  " }];
+  const visible = [{ text: "report" }];
+
+  expect(prependCronDeliveryPrefix(silent, "[nightly]")).toBe(silent);
+  expect(prependCronDeliveryPrefix(visible, undefined)).toBe(visible);
+});

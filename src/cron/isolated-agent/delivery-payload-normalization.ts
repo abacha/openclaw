@@ -96,6 +96,27 @@ export function normalizeDirectCronDeliveryPayloads(params: {
 }
 
 /**
+ * Stamps the job's delivery prefix on its own line before the first visible payload.
+ * Callers invoke this only after silent-reply suppression so a prefix cannot turn
+ * a silent or empty run into a visible announcement.
+ */
+export function prependCronDeliveryPrefix(
+  payloads: ReplyPayload[],
+  prefix: string | undefined,
+): ReplyPayload[] {
+  const index = payloads.findIndex((payload) => payload.text?.trim());
+  if (!prefix || index < 0) {
+    return payloads;
+  }
+  const payload = payloads[index]!;
+  const prefixed = copyReplyPayloadMetadata(payload, {
+    ...payload,
+    text: `${prefix}\n${payload.text}`,
+  });
+  return payloads.map((entry, at) => (at === index ? prefixed : entry));
+}
+
+/**
  * Appends the Control UI run-inspection link to the last visible payload.
  * Callers invoke this only after silent-reply suppression so a link cannot turn
  * a silent or empty run into a visible announcement; the payload is replaced

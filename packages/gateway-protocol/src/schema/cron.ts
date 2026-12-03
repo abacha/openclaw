@@ -311,6 +311,7 @@ const CronDeliverySharedProperties = {
   threadId: Type.Optional(Type.Union([Type.String(), Type.Number()])),
   accountId: Type.Optional(NonEmptyString),
   bestEffort: Type.Optional(Type.Boolean()),
+  prefix: Type.Optional(NonBlankString),
   failureDestination: Type.Optional(CronFailureDestinationSchema),
 };
 
@@ -328,6 +329,7 @@ const CronDeliveryPatchSharedProperties = {
   threadId: Type.Optional(Type.Union([Type.String(), Type.Number(), Type.Null()])),
   accountId: Type.Optional(Type.Union([NonEmptyString, Type.Null()])),
   bestEffort: Type.Optional(Type.Boolean()),
+  prefix: Type.Optional(Type.Union([NonBlankString, Type.Null()])),
   failureDestination: Type.Optional(Type.Union([CronFailureDestinationPatchSchema, Type.Null()])),
 };
 

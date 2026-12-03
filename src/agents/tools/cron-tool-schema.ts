@@ -346,6 +346,7 @@ function createCronDeliverySchema(): TSchema {
           }),
         ),
         accountId: deliveryStringSchema("Delivery account"),
+        prefix: deliveryStringSchema("Text stamped on its own line before announced output"),
         failureDestination: Type.Optional(
           Type.Union([failureDestinationObject, Type.Null()], {
             description:

@@ -2,6 +2,7 @@
 
 ### Changes
 
+- Cron: add `delivery.prefix` (`--delivery-prefix <text>` on `automations add|edit`), literal text stamped on its own line before an announced result, so scheduled output names its origin without depending on the model to write a header. Silent runs stay silent. Fixes #199588.
 - Control UI: show a dismissible Inbox notice in the last day of a Google AI Ultra plan sign-in, with a link to sign in again in Models. Dismissals stay saved for that sign-in after reloading.
 - Setup: `openclaw setup --baseline` no longer writes the starter workspace files (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `BOOTSTRAP.md`) or runs `git init`; the agent's first conversation creates them. Scripts that edit the generated templates right after baseline setup should ship their own files instead; the first conversation keeps existing files.
 - Models: OpenAI-protocol routes that accept the `strict` tool field (native OpenAI, Azure OpenAI, OpenRouter, or `compat.supportsStrictMode: true`) now send every tool with `strict: false`. Strict tools measured slower on gpt-6.2-sol (about +0.4 s per request) with no fewer invalid tool arguments. Custom endpoints that do not declare the field send tools exactly as before.

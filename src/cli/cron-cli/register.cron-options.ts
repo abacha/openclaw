@@ -112,6 +112,7 @@ export function registerCronMutationOptions(command: Command, mode: "add" | "edi
     .option("--to <dest>", "Delivery destination (E.164, Telegram chatId, or Discord channel/user)")
     .option("--thread-id <id>", "Telegram forum topic thread id")
     .option("--account <id>", "Channel account id for delivery (multi-account setups)")
+    .option("--delivery-prefix <text>", "Text stamped on its own line before announced output")
     .option(
       "--best-effort-deliver",
       create

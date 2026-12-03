@@ -19,6 +19,8 @@ Where a finished run sends its output, what happens when a run or a delivery fai
 | `webhook`  | POST finished event payload to a URL                               |
 | `none`     | No automatic conversation result or notification                   |
 
+`announce` jobs accept `delivery.prefix` (`--delivery-prefix <text>` on `automations add|edit`). The literal text is stamped on its own line before the first visible part of the announced result, so recipients can tell scheduled output from conversation without relying on the model to write a header. A silent or empty run stays silent, and the prefix is not valid for `webhook` delivery.
+
 A successful primary webhook run with no nonblank summary intentionally skips the POST and records `deliverySuppressionReason: "empty"`, matching announce delivery's optional-output contract. Execution errors still send the error event even without a summary.
 
 When a Gateway restart interrupts a running script before webhook delivery, OpenClaw sends the usual `finished` / `error` POST by default. Its error says that the Gateway restarted during the run and the script was not rerun. The run remains failed; the script is not replayed. This terminal notice has a five-second delivery budget during shutdown and uses the existing webhook destination and outbound policy. Operator cancellation does not send this notice, and a webhook already in progress is not resent. A hard process kill or an unavailable receiver can still prevent delivery; restart recovery does not retry the notice.

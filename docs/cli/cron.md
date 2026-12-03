@@ -596,6 +596,8 @@ openclaw automations edit <job-id> --announce --channel slack --to "channel:C123
 openclaw automations edit <job-id> --webhook "https://example.invalid/openclaw/cron"
 openclaw automations edit <job-id> --best-effort-deliver
 openclaw automations edit <job-id> --no-best-effort-deliver
+openclaw automations edit <job-id> --delivery-prefix "[nightly report]"
+openclaw automations edit <job-id> --clear-delivery-prefix
 openclaw automations edit <job-id> --no-deliver
 ```
 
