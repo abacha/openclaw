@@ -17,7 +17,7 @@ Where a finished run sends its output, what happens when a run or a delivery fai
 | ---------- | ------------------------------------------------------------------ |
 | `announce` | Send the result, then record confirmed delivery in the destination |
 | `webhook`  | POST finished event payload to a URL                               |
-| `none`     | No automatic conversation result or notification                   |
+| `none`     | No automatic notification or delivery to another chat              |
 
 `announce` jobs accept `delivery.prefix` (`--delivery-prefix <text>` on `automations add|edit`). The literal text is stamped on its own line before the first visible part of the announced result, so recipients can tell scheduled output from conversation without relying on the model to write a header. A silent or empty run stays silent, and the prefix is not valid for `webhook` delivery.
 
@@ -46,12 +46,13 @@ A newly committed visible result refreshes the destination's idle freshness, so 
 - Delivery to a different chat or topic writes the result **only in the destination**, not in the creating chat.
 - With no external route, such as a WebChat-created job, the creating conversation receives the result.
 - Jobs created through the CLI or older releases also get a destination transcript when they deliver to a chat, even without a creating conversation.
-- `none` and `webhook` do not write a conversation result.
+- Neither `none` nor `webhook` adds a message to a separate destination chat.
 
 If the destination chat belongs to a different agent, the result is sent but not added to either agent’s conversation.
 Channel-native payloads without a text projection are sent without a conversation entry and record a warning. Without an external route, they are **Not delivered**.
 
 Execution context is separate: `isolated` starts without conversation history, `current` reads bounded creating-conversation context in a child run of that conversation, and `session:<key>` uses a persistent execution session. The private run transcript and tool history are not copied into the destination.
+With `session:<key>` and delivery `none`, a normal final reply still appears in the conversation where the job ran. No message-tool send is needed to put it there.
 When a persistent execution session is already the destination conversation, its final assistant message is the result; OpenClaw does not append a second copy.
 For an announcement without an external route, committing that result also satisfies required delivery for the persistent-session run.
 
@@ -59,7 +60,7 @@ Editing explicit delivery coordinates moves future results to that chat or topic
 
 With no external route, the conversation commit itself completes delivery. WebChat receives the committed result immediately and returns the same message from `chat.history` after reconnect. Failed or uncertain external sends do not add a conversation result. Uncertain sends record a warning and are not blindly replayed. If the channel confirms delivery but the conversation write fails, delivery remains successful and the run records a warning that the result was not added to the conversation.
 
-Conversation results and notifications share silent-reply handling. Suppressing a caption preserves attached media, and internal control tokens stay out of history. `none` disables automatic results and notifications; primary `webhook` delivery remains an external-only mode.
+Conversation results and notifications share silent-reply handling. Suppressing a caption preserves attached media, and internal control tokens stay out of history. `none` disables automatic delivery; primary `webhook` delivery remains an external-only mode.
 
 Do not set `delivery.channel: "webchat"`: internal conversation coordinates are not channel delivery targets. Leave the external route unset to deliver to the creating WebChat conversation.
 

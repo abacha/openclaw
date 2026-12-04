@@ -668,6 +668,18 @@ async function resolveReplyFromConfig(
       provider = resolvedChannelModelOverride.ref.provider;
       model = resolvedChannelModelOverride.ref.model;
     }
+    // An event turn continues on its producing run's model where only the agent default applied.
+    const producingRunModel = opts?.internalEventExecution?.producingRunModel;
+    if (
+      producingRunModel &&
+      !sessionModelSelectionLocked &&
+      !hasResolvedTurnModelOverride &&
+      !hasEffectiveStoredModelOverride &&
+      !resolvedChannelModelOverride
+    ) {
+      provider = producingRunModel.provider;
+      model = producingRunModel.model;
+    }
 
     const conversation =
       resolvedOpts?.replyConversation ??
@@ -863,10 +875,16 @@ async function resolveReplyFromConfig(
       sessionKey: resolveRuntimePolicySessionKey({ agentId, cfg, ctx: finalized, sessionKey }),
       sessionEntry,
     });
+    const thinkingModel = findModelInCatalog(
+      runModelState.allowedModelCatalog,
+      runProvider,
+      runModel,
+    );
     const preparedModelProfile = prepareCandidateModelProfile({
       provider: runProvider,
       modelId: runModel,
-      wireModelId: findModelInCatalog(runModelState.allowedModelCatalog, runProvider, runModel)?.id,
+      wireModelId: thinkingModel?.id,
+      modelParams: thinkingModel?.params,
       runtime: runRuntime,
       policy: resolveProviderModelProfilePolicy({ provider: runProvider }),
     });
@@ -883,7 +901,7 @@ async function resolveReplyFromConfig(
           agentEntry?.reasoningDefault != null || agentCfg?.reasoningDefault != null,
       });
     }
-    const modelLevels = await resolveRunModelLevels();
+    const modelLevels = await resolveRunModelLevels(preparedModelProfile);
 
     let stagedAttachmentPaths: ReadonlyMap<number, string> = hasStagedMediaFacts(finalized.media)
       ? new Map(
@@ -960,7 +978,7 @@ async function resolveReplyFromConfig(
         ...modelLevels,
         modelState: runModelState,
         provider: runProvider,
-        preparedModelProfile,
+        preparedModelProfile: modelLevels.preparedModelProfile ?? preparedModelProfile,
         model: runModel,
         ...(hasResolvedTurnModelOverride &&
         turnAuthProfile?.provider === runProvider &&
