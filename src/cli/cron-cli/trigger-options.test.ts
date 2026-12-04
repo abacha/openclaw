@@ -445,6 +445,13 @@ describe("cron trigger CLI options", () => {
     );
   });
 
+  it("does not silently discard a prefix when creating a job without chat delivery", async () => {
+    await rejectAdd(
+      { session: "main", "system-event": "wake", "delivery-prefix": "[nightly]" },
+      "--delivery-prefix needs a job with chat delivery.",
+    );
+  });
+
   it("rejects a delivery prefix on webhook creation", async () => {
     await rejectAdd(
       {

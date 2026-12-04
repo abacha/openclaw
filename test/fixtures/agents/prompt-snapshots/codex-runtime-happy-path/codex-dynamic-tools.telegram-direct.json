@@ -1156,6 +1156,17 @@
                       ],
                       "type": "string"
                     },
+                    "prefix": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Text stamped on its own line before announced output, or null to clear"
+                    },
                     "target": {
                       "anyOf": [
                         {
