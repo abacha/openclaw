@@ -159,7 +159,7 @@ function createVariantDeclarations(params: {
   const names: string[] = [];
   const objects: ObjectDeclaration[] = [];
   for (const [index, schema] of variants.variants.entries()) {
-    const name = `${prefix}Output${index}`;
+    const name = `${prefix}${index}`;
     // Preserve root shape constraints; unsupported types stay unknown.
     let output = toolSchemaDeclaration({ ...outputSchema, anyOf: [schema] });
     const object = output === "unknown" ? undefined : readObjectDeclaration(name, schema);
