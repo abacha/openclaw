@@ -312,7 +312,8 @@ export function registerCronAddCommand(cron: Command) {
                 "--channel, --to, --account, and --thread-id require an agentTurn job or a non-main command or script job with delivery.",
               );
             }
-            if (hasWebhook && normalizeOptionalString(opts.deliveryPrefix)) {
+            const deliveryPrefix = normalizeOptionalString(opts.deliveryPrefix);
+            if (hasWebhook && deliveryPrefix) {
               throw new CronCliError("--webhook cannot be combined with --delivery-prefix.");
             }
             if (hasWebhook && hasChatDeliveryTarget) {
@@ -327,6 +328,10 @@ export function registerCronAddCommand(cron: Command) {
                   ? "none"
                   : "announce"
                 : undefined;
+
+            if (deliveryPrefix && !deliveryMode) {
+              throw new CronCliError("--delivery-prefix needs a job with chat delivery.");
+            }
 
             const optionName = normalizeOptionalString(opts.name);
             const positionalName = hasScheduleFlag ? normalizeOptionalString(nameArg) : undefined;
@@ -409,7 +414,7 @@ export function registerCronAddCommand(cron: Command) {
                     threadId: hasWebhook ? undefined : threadId,
                     accountId: hasWebhook ? undefined : accountId,
                     bestEffort: opts.bestEffortDeliver ? true : undefined,
-                    prefix: normalizeOptionalString(opts.deliveryPrefix),
+                    prefix: deliveryPrefix,
                   }
                 : undefined,
             };
