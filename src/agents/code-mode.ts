@@ -112,7 +112,7 @@ const CODE_MODE_WAIT_PARAMETERS = Type.Object({
 const CODE_MODE_CATALOG_INDEX_HEADING = [
   "Enabled async tool globals (descriptions are intentionally deferred):",
   "Each line is `callableName input -> output`; `-> ?` means unknown output.",
-  "If an input hint leaves needed arguments unclear (`...` or `unknown`), read `await callableName.describe()` for the full description and schema before calling.",
+  "Input hints list names, types and required flags only; they omit property descriptions and constraints. Read `await callableName.describe()` for the full description and schema before calling an unfamiliar tool, and whenever a hint shows `...` or `unknown`.",
 ].join("\n");
 
 function codeModeCatalogIndexFooter(included: number, total: number): string {

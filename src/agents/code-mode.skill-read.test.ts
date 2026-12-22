@@ -524,3 +524,17 @@ it.each([
     }
   }
 });
+
+it("tells the model that input hints omit property descriptions and to describe unfamiliar tools", () => {
+  const { ctx, catalogRef } = createCatalogCodeModeHarness([createStubTool("lookup_thing")]);
+  onTestFinished(() => clearToolSearchCatalog(ctx));
+  const prompt = buildCodeModeCatalogPrompt(ctx, catalogRef.current?.entries ?? []);
+  const guidance = prompt
+    .slice(prompt.indexOf("Enabled async tool globals"))
+    .split("\n", 4)
+    .join("\n");
+  expect(guidance).toContain("omit property descriptions");
+  expect(guidance).toContain("before calling an unfamiliar tool");
+  expect(guidance).toContain("await callableName.describe()");
+  expect(guidance).toContain("`...` or `unknown`");
+});
